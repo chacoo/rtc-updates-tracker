@@ -1,0 +1,87 @@
+{
+  "msg_type": "interactive",
+  "card": {
+    "config": {
+      "wide_screen_mode": true
+    },
+    "header": {
+      "title": {
+        "tag": "plain_text",
+        "content": "RTC 与音视频每周技术动态 · 2026-12-25（完整摘要）"
+      },
+      "template": "indigo"
+    },
+    "elements": [
+      {
+        "tag": "div",
+        "text": {
+          "tag": "lark_md",
+          "content": "统计周期：**2026-12-18 — 2026-12-25**（已排除 12-22 首期已收录条目）\n本期共收录 **5 条** 已核验新增更新（**7 个** 一手引用来源）：\nWebRTC (1) · 声网 Agora (1) · 行业新闻 (3) · Android / Apple (0，本周无额外新增)"
+        }
+      },
+      {
+        "tag": "hr"
+      },
+      {
+        "tag": "div",
+        "text": {
+          "tag": "lark_md",
+          "content": "**WebRTC（1 条）**\n• **Safari Technology Preview 259 发布：WebCodecs 10/12-bit 与 Alpha 平面格式扩展及 WebRTC 4 项修复**（2026-12-18）\n  WebKit 发布 Safari Technology Preview 259，大幅补齐 WebCodecs 高位深（10/12-bit）、4:2:2/4:4:4 与 Alpha 平面像素格式支持，并修复 WebRTC mDNS IPv4/IPv6 解析失败及 Canvas/VideoTrackGenerator 帧率上限失效等问题。"
+        }
+      },
+      {
+        "tag": "hr"
+      },
+      {
+        "tag": "div",
+        "text": {
+          "tag": "lark_md",
+          "content": "**声网 Agora（1 条）**\n• **Agora Conversational AI Platform 20261221 正式 GA：端到端实时语音 Agent 与 v3 服务端 SDK 上线**（2026-12-21）\n  声网（Agora）Conversational AI Platform 脱离 Preview 正式全面可用并成为 Agent Studio 默认平台，启用全局端点 agents.api.agora.io，新增端到端 Speech-to-Speech 实时语音 Agent、v3 服务端 SDK 与统一会话历史 API。"
+        }
+      },
+      {
+        "tag": "hr"
+      },
+      {
+        "tag": "div",
+        "text": {
+          "tag": "lark_md",
+          "content": "**行业新闻（3 条）**\n• **LiveKit 开源发布 WakeWord 2（Apache 2.0）：89% 检出率与 451 KB ESP32 端侧唤醒**（2026-12-22）\n  LiveKit 开源下一代端侧语音唤醒引擎 WakeWord 2，在 0.5 次/小时误唤醒下达到 89% 检出率，并开放 Apache 2.0 代码、预训练编码器与权重，支持浏览器、移动端及 451 KB ESP32 微控制器离线运行。\n• **LiveKit Inference 全面开放 Decision Models 与 Agents SDK DecisionGuardrail 实时护栏**（2026-12-21）\n  LiveKit 向所有开发者开放 Microsoft、OpenAI 和 Google 三家 Decision Models，并在 Agents SDK 中新增 evaluate() 与 DecisionGuardrail，以更低延迟与仅按输入 Token 计费的方式在实时语音通话中执行每轮护栏检测与人工转接路由。\n• **Meta 开放 Muse Realtime Voice 1.0 实时语音模型，同步登陆 LiveKit Inference 与 Pipecat**（2026-12-18）\n  Meta 通过 Meta Model API 正式向开发者开放端到端语音对话模型 Muse Realtime Voice 1.0，并同步上线 LiveKit Inference 与 Pipecat，以 $1.41/小时成本取得 AA S2S Index 87 分，主打异步任务委托与低延迟实时交互。"
+        }
+      },
+      {
+        "tag": "hr"
+      },
+      {
+        "tag": "div",
+        "text": {
+          "tag": "lark_md",
+          "content": "**Android / Apple 渠道说明**：Android Jetpack Media3 最新仍为 `1.12.0-rc02`（12-21，上期已收录）；Apple 原生媒体框架（AVFoundation / AVKit / AVAudioSession / VideoToolbox）本周无新增更新。"
+        }
+      },
+      {
+        "tag": "action",
+        "actions": [
+          {
+            "tag": "button",
+            "text": {
+              "tag": "plain_text",
+              "content": "查看本期完整报告（含细节与来源）"
+            },
+            "type": "primary",
+            "url": "https://rtc-updates-tracker.chacoo.workers.dev/reports/2026-12-25.html"
+          },
+          {
+            "tag": "button",
+            "text": {
+              "tag": "plain_text",
+              "content": "打开日期归档主页"
+            },
+            "type": "default",
+            "url": "https://rtc-updates-tracker.chacoo.workers.dev/"
+          }
+        ]
+      }
+    ]
+  }
+}

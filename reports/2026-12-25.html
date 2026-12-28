@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026-12-25 周报 · 音视频与 RTC 技术动态追踪</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code.inline-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+      font-size: 0.85em;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.25rem;
+      border: 1px solid #e2e8f0;
+      word-break: break-word;
+    }
+
+    .card-expand-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.24s ease-out;
+    }
+    .card-item[data-expanded="true"] .card-expand-body {
+      grid-template-rows: 1fr;
+    }
+    .card-expand-inner {
+      overflow: hidden;
+    }
+
+    .card-chevron {
+      transition: transform 0.2s ease;
+    }
+    .card-item[data-expanded="true"] .card-chevron {
+      transform: rotate(180deg);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-5">
+      <div class="mb-3 flex items-center justify-between gap-2 text-xs">
+        <a href="../index.html" class="inline-flex items-center gap-1.5 text-slate-600 hover:text-indigo-700 font-medium transition group">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5"></i>
+          <span>返回日期归档</span>
+        </a>
+        <span class="text-slate-400 tabular-nums">期号：2026-12-25（周报）</span>
+      </div>
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-full px-2.5 py-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+            核验周期：2026-12-18 — 2026-12-25
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            音视频与 RTC 每周技术动态（2026-12-25）
+          </h1>
+          <p class="text-sm text-slate-600 max-w-2xl leading-relaxed">
+            汇总本周内（2026-12-18 至 2026-12-25）经一手来源核验的新增音视频与 RTC 动态，已剔除 2026-12-22 首期归档中已收录条目。默认展示摘要，点击任意条目可展开完整技术细节与引用来源。
+          </p>
+        </div>
+
+        <div class="flex sm:flex-col items-center sm:items-end gap-2 shrink-0">
+          <div class="flex items-center gap-3 text-xs text-slate-500">
+            <span>共 <strong id="stat-total" class="text-slate-900 font-semibold">5</strong> 条</span>
+            <span class="text-slate-300">|</span>
+            <span>已收藏 <strong id="stat-bookmarks" class="text-amber-600 font-semibold">0</strong> 条</span>
+          </div>
+          <div class="text-xs text-slate-400" id="stat-range">覆盖周期：2026-12-18 — 2026-12-25</div>
+        </div>
+      </div>
+
+      <!-- Interactive Source Distribution Bar -->
+      <div class="mt-5">
+        <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+          <span>各来源条数分布（点击色块可快速筛选）</span>
+          <span id="visible-count-label" class="font-medium text-slate-700">当前显示 5 条</span>
+        </div>
+        <div id="distribution-bar" class="w-full h-2.5 rounded-full overflow-hidden flex bg-slate-100 border border-slate-200"></div>
+        <div id="distribution-legend" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2 text-xs text-slate-600"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Filter & Search Toolbar -->
+  <div class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 space-y-2.5">
+      <!-- Source Filter Tabs -->
+      <div id="filter-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+      <!-- Search + Actions Row -->
+      <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+        <div class="relative flex-1 min-w-[200px]">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="搜索标题、API 名称、版本号、关键词…"
+            class="w-full pl-9 pr-8 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"
+          />
+          <button
+            id="clear-search-btn"
+            type="button"
+            aria-label="清空搜索"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 rounded"
+          >
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="sort-toggle-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition"
+          >
+            <i data-lucide="arrow-down-wide-narrow" class="w-3.5 h-3.5"></i>
+            <span id="sort-label">最新优先</span>
+          </button>
+
+          <button
+            id="expand-all-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition"
+          >
+            <i data-lucide="chevrons-down" class="w-3.5 h-3.5"></i>
+            <span id="expand-all-label">展开全部</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Feed -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5">
+    <div id="feed-container" class="space-y-3"></div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden py-16 text-center bg-white border border-dashed border-slate-300 rounded-xl">
+      <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="inbox" class="w-5 h-5"></i>
+      </div>
+      <p class="text-sm font-medium text-slate-700">没有找到符合条件的更新条目</p>
+      <p class="text-xs text-slate-500 mt-1">尝试更换关键词、切换来源标签或重置筛选条件</p>
+      <button
+        id="reset-filters-btn"
+        type="button"
+        class="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition"
+      >
+        重置筛选
+      </button>
+    </div>
+
+    <!-- Collapsible Methodology & Gaps Footer Panel -->
+    <section class="mt-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <button
+        id="methodology-toggle"
+        type="button"
+        aria-expanded="false"
+        class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition"
+      >
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-slate-500"></i>
+          <span class="text-sm font-semibold text-slate-800">数据收集路径与核验说明</span>
+        </div>
+        <i id="methodology-chevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+      </button>
+      <div id="methodology-body" class="hidden border-t border-slate-100 px-4 sm:px-5 py-4 text-xs text-slate-600 space-y-3 leading-relaxed">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/70">
+            <div class="font-semibold text-slate-800 mb-1">1. WebRTC 与浏览器生态（本周新增 1 条）</div>
+            <p>收录 WebKit Safari Technology Preview 259（12-18）中的 WebCodecs 10/12-bit、Alpha 平面格式与 4 项 WebRTC 修复。W3C WebRTC 工作组与 Chrome Stable/Beta 本周无新增 WebRTC/WebCodecs 发版说明（Chrome Dev 162.0.8222.0 为常规通道推进）。</p>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/70">
+            <div class="font-semibold text-slate-800 mb-1">2. 声网（Agora）官方渠道（本周新增 1 条）</div>
+            <p>收录 Agora Conversational AI Platform <code class="inline-code">20261221</code> 正式 GA（12-21 发布，文档 12-22 更新）。RTC SDK（Android / iOS / Web）最新版本仍为 12-01 发布的 <code class="inline-code">v4.7.1</code>，本周无新版本。</p>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/70">
+            <div class="font-semibold text-slate-800 mb-1">3. Android 与 Apple 开发者文档（本周无额外新增）</div>
+            <p>Android Jetpack Media3 最新版本仍为 <code class="inline-code">1.12.0-rc02</code>（12-21，已在上期 2026-12-22 报告收录）；Apple 原生媒体框架（<code class="inline-code">AVFoundation</code> / <code class="inline-code">AVKit</code> / <code class="inline-code">AVAudioSession</code> / <code class="inline-code">VideoToolbox</code>）本周无新增文档或 Beta 更新。</p>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/70">
+            <div class="font-semibold text-slate-800 mb-1">4. 行业新闻与实时多模态 AI（本周新增 3 条）</div>
+            <p>收录 LiveKit WakeWord 2（12-22 开源发布）、LiveKit Inference Decision Models &amp; <code class="inline-code">DecisionGuardrail</code>（12-21）以及 Meta Muse Realtime Voice 1.0 开放与 LiveKit 集成（12-18）。</p>
+          </div>
+        </div>
+        <div class="border-t border-slate-100 pt-3 space-y-1">
+          <div class="font-semibold text-slate-800">去重与核验口径</div>
+          <ul class="list-disc pl-4 space-y-1 text-slate-500">
+            <li>严格排除 2026-12-22 首期归档已收录的条目（如 Media3 <code class="inline-code">1.12.0-rc02</code>、OpenAI <code class="inline-code">GPT-Live-1.2</code>、声网 RTC SDK <code class="inline-code">v4.7.1</code> 等）及 12-18 之前发布的旧文（如 Chrome 158 D3D12 编码博客 12-11）。</li>
+            <li>所有条目均经官方博客或一手文档核验链接、版本号、API 名称与量化指标。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-6 text-center text-xs text-slate-400">
+    仅包含已核验的公开来源与官方发布说明 · 点击卡片展开详情 · 收藏状态保存在当前浏览器本地
+  </footer>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-5 right-5 z-50 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"
+  ></div>
+
+  <script>
+    const SOURCE_META = {
+      'WebRTC': {
+        barColor: 'bg-indigo-500',
+        dotColor: 'bg-indigo-500',
+        badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        label: 'WebRTC'
+      },
+      '声网 Agora': {
+        barColor: 'bg-sky-500',
+        dotColor: 'bg-sky-500',
+        badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
+        label: '声网 Agora'
+      },
+      'Android': {
+        barColor: 'bg-emerald-500',
+        dotColor: 'bg-emerald-500',
+        badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        label: 'Android'
+      },
+      'Apple': {
+        barColor: 'bg-slate-700',
+        dotColor: 'bg-slate-700',
+        badgeClass: 'bg-slate-100 text-slate-800 border-slate-300',
+        label: 'Apple'
+      },
+      '行业新闻': {
+        barColor: 'bg-amber-500',
+        dotColor: 'bg-amber-500',
+        badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+        label: '行业新闻'
+      }
+    };
+
+    const SOURCE_ORDER = ['WebRTC', '声网 Agora', 'Android', 'Apple', '行业新闻'];
+
+    const ITEMS = [
+  {
+    "id": "news-20261222-wakeword2",
+    "source_group": "行业新闻",
+    "category_tag": "端侧语音唤醒",
+    "title": "LiveKit 开源发布 WakeWord 2（Apache 2.0）：89% 检出率与 451 KB ESP32 端侧唤醒",
+    "date": "2026-12-22",
+    "sort_date": "2026-12-22",
+    "version_or_scope": "LiveKit WakeWord 2（Python / JS / Swift / Rust / ESP32-S3 & P4）",
+    "summary": "LiveKit 开源下一代端侧语音唤醒引擎 WakeWord 2，在 0.5 次/小时误唤醒下达到 89% 检出率，并开放 Apache 2.0 代码、预训练编码器与权重，支持浏览器、移动端及 451 KB ESP32 微控制器离线运行。",
+    "details": [
+      "检出率与误唤醒基准：在 LiveKit WakeWord Bench（7,873 条含噪声/多人对话/谐音片段 + 24 小时电视/音乐/播客背景音）上，标准模型在 `0.1 / 0.5 / 1.0` 次/小时误唤醒下检出率分别达 `87% / 89% / 90%`，显著高于 `nanowakeword 3.0`（0.5/hr 为 49%）和 `openWakeWord 0.6`（46%）；面向 MCU 的 ESP32 模型在 0.5/hr 下检出率为 `78%`。",
+      "训练效率与数据合成：基于 LiveKit 自研预训练编码器，单个自定义唤醒词仅需约 `1,000` 条合成样本（借助 LiveKit Inference 调用 Cartesia、Rime、Inworld、xAI 多 TTS 自动生成并混入近音负样本与混响），数据中心 GPU 训练耗时约 11 分钟（Apple Silicon Mac 约 60–90 分钟），单唤醒词合成成本约 $1.60。",
+      "全平台本地推理与低开销：标准 ONNX 模型约 7–7.4 MB，每秒音频 CPU 耗时 `16.5 ms`（低于同类约 30 ms）；微控制器版仅 `451 KB`（运行于 ESP32-S3 / ESP32-P4，耗时 4.4 ms/s），提供 Python、Browser（ONNX Runtime + `livekit-client` 唤醒后再发布音轨）、Swift、Rust 客户端及 ROS 2 `/wakeword/detected` 封装，全程离线不上传音频。",
+      "许可与迁移说明：代码、预训练编码器及模型权重全部采用 `Apache 2.0` 协议；与基于 openWakeWord 的第一代模型不兼容，已有自定义唤醒词需重新训练。"
+    ],
+    "sources": [
+      {
+        "name": "LiveKit WakeWord 2: the most accurate open-source wake word engine",
+        "url": "https://livekit.com/blog/livekit-wakeword-2"
+      }
+    ]
+  },
+  {
+    "id": "agora-20261221-convoai-ga",
+    "source_group": "声网 Agora",
+    "category_tag": "ConvoAI Platform",
+    "title": "Agora Conversational AI Platform 20261221 正式 GA：端到端实时语音 Agent 与 v3 服务端 SDK 上线",
+    "date": "2026-12-21",
+    "sort_date": "2026-12-21",
+    "version_or_scope": "Conversational AI Platform 20261221（GA）/ Server SDK v3",
+    "summary": "声网（Agora）Conversational AI Platform 脱离 Preview 正式全面可用并成为 Agent Studio 默认平台，启用全局端点 agents.api.agora.io，新增端到端 Speech-to-Speech 实时语音 Agent、v3 服务端 SDK 与统一会话历史 API。",
+    "details": [
+      "正式 GA 与默认平台切换：Conversational AI Platform API 正式 GA，生产流量切换至新全局端点 `agents.api.agora.io`，Agora Console 打开 Agent Studio 默认进入新平台；需注意当前暂不支持中国大陆区域与地理围栏（相关场景仍继续使用 Voice Agent API）。",
+      "服务端 SDK v3：推出支持新平台的 TypeScript、Go 正式版与 Python Beta 版 v3 SDK；现有基于 v2 Engine 的应用不会自动迁移，使用旧版 Voice Agent API 仍保持 v2。",
+      "端到端 Speech-to-Speech（Realtime）Agent：支持使用单一实时多模态模型替代传统 ASR+LLM+TTS 级联，适用于浏览器 Test Agent 与 SIP 外呼；Agent Studio 支持 `OpenAI Realtime`、`Gemini Live`、`Vertex AI Gemini Live`、`xAI Grok`，API/SDK 额外支持 `Azure OpenAI Realtime` 与 `OpenAI GPT-Live`（BYOK 项目密钥托管），并支持在 OpenAI Realtime 中独立设置用户转写语言与 Agent 回复语言。",
+      "统一 Sessions 视图与 Session History API：Agent Studio 将通话记录与会话历史合并为单一 Sessions 视图，支持按 Agent/Campaign/Channel/呼叫方向/时长/Failed 筛选；新增向后兼容的 Session History API，可拉取 RTC 与电话会话的元数据、转写文本与通话后结构化提取结果，并在 `session-end` Webhook 中同步返回；同时修复电话会话详情缺失与自定义音色端到端校验问题。"
+    ],
+    "sources": [
+      {
+        "name": "Platform release notes | Agora Docs (Updated 2026/12/22)",
+        "url": "https://docs.agora.io/en/ai/release-notes"
+      }
+    ]
+  },
+  {
+    "id": "news-20261221-decision-models",
+    "source_group": "行业新闻",
+    "category_tag": "Voice AI 护栏",
+    "title": "LiveKit Inference 全面开放 Decision Models 与 Agents SDK DecisionGuardrail 实时护栏",
+    "date": "2026-12-21",
+    "sort_date": "2026-12-21",
+    "version_or_scope": "LiveKit Inference / Python & Node.js Agents SDK",
+    "summary": "LiveKit 向所有开发者开放 Microsoft、OpenAI 和 Google 三家 Decision Models，并在 Agents SDK 中新增 evaluate() 与 DecisionGuardrail，以更低延迟与仅按输入 Token 计费的方式在实时语音通话中执行每轮护栏检测与人工转接路由。",
+    "details": [
+      "三款决策模型上线与定价：LiveKit Inference 直接接入 `microsoft/decision-1`（$0.042/1M 输入 token）、`openai/gpt-6-luna-decisions`（$0.10/1M，缓存 $0.01）与 `google/gemini-decision-2`（$0.10/1M），所有模型输出均免费，适合在语音通话中逐轮运行检查（LiveKit Evals 实测较常规 LLM 成本最高降低 23 倍）。",
+      "结构化非文本输出：单次请求可并行提问多个问题，支持 `Probability`（0.0–1.0 概率）、`Choice`（选项分类）与 `Score`（自定义分值）三种返回值，无需生成自然语言文本，显著降低检测延迟。",
+      "Agents SDK 实时护栏能力：Python 与 Node.js SDK 新增 `evaluate()`（任意时刻按需判定）与 Beta 阶段的 `DecisionGuardrail`（在主叫说话结束前的最终转写阶段并行评分，可于 LLM 与工具调用前拦截意图，或在 Agent 发声前拦截回复，并支持直接触发结束通话或转人工等简单工具）。",
+      "多模态演进路线：LiveKit 表示正在推进支持音频与图像输入的 Decision Models，后续将用于实时音频分类/评测以及免训练的实时视频帧快速分类。"
+    ],
+    "sources": [
+      {
+        "name": "Add fast, low-cost checks to your voice agent with Decision models",
+        "url": "https://livekit.com/blog/decision-models-livekit-inference"
+      }
+    ]
+  },
+  {
+    "id": "webrtc-20261218-stp259",
+    "source_group": "WebRTC",
+    "category_tag": "Safari / WebKit",
+    "title": "Safari Technology Preview 259 发布：WebCodecs 10/12-bit 与 Alpha 平面格式扩展及 WebRTC 4 项修复",
+    "date": "2026-12-18",
+    "sort_date": "2026-12-18",
+    "version_or_scope": "Safari Technology Preview 259（WebKit 326864@main…328940@main）",
+    "summary": "WebKit 发布 Safari Technology Preview 259，大幅补齐 WebCodecs 高位深（10/12-bit）、4:2:2/4:4:4 与 Alpha 平面像素格式支持，并修复 WebRTC mDNS IPv4/IPv6 解析失败及 Canvas/VideoTrackGenerator 帧率上限失效等问题。",
+    "details": [
+      "WebCodecs 高位深与像素格式扩展：新增每通道超过 8-bit 视频支持；Cocoa 平台支持 `VideoFrame` 的 `rotation` 属性与构造参数；支持 `I422`、`I444` 及 10-bit/12-bit 平面格式 `VideoFrame` 构造与拷贝；新增 `I420AP10`、`I420AP12`、`I422A`、`I422AP10`、`I422AP12`、`I444A`、`I444AP10`、`I444AP12` 像素格式，并支持 `<audio>`/`<video>` `loading` 懒加载。",
+      "WebRTC 4 项关键修复：修复注册为 IPv4 地址的 mDNS 名称被解析为 IPv6 时导致 WebRTC 连接失败；修复 `RTCRtpSender` 的 `maxFramerate` 对 Canvas 采集与 `VideoTrackGenerator` 源不生效；限制已结束 `MediaStreamTrack.getSettings()` 的属性暴露范围；修复后台被采集标签页未正确上报可见状态的问题。",
+      "编解码器与 WebAudio 稳定性修复：修复 `AudioDecoder.configure()` / `VideoDecoder.configure()` 重配时丢弃仍在解码的旧帧；修复 `VideoDecoder` 丢失 HEVC Alpha 层、HEVC `VideoEncoder` 忽略 codec string 中的 profile、VP9 Profile 2 将 10-bit 降级为 8-bit 以及 `libvpx` 将 8-bit 4:2:2 降级为 4:2:0；修复 `decodeAudioData()` 解码 HE-AAC v2 MP4 缺失 SBR/PS 层及 `MediaStreamAudioDestinationNode` 断连后回放失真音频。",
+      "采集预览与调试体验：修复第二次 `getUserMedia` 流赋值给同一 `<video>` 时预览仅绘制约 56% 尺寸的问题；修复 AudioWorklet/Worker 垃圾回收误回收存活对象；修复 Web Inspector 控制台将 media/WebRTC 日志错标为 JavaScript 错误。"
+    ],
+    "sources": [
+      {
+        "name": "Release Notes for Safari Technology Preview 259 | WebKit",
+        "url": "https://webkit.org/blog/18688/release-notes-for-safari-technology-preview-259/"
+      }
+    ]
+  },
+  {
+    "id": "news-20261218-meta-muse-voice",
+    "source_group": "行业新闻",
+    "category_tag": "实时语音模型",
+    "title": "Meta 开放 Muse Realtime Voice 1.0 实时语音模型，同步登陆 LiveKit Inference 与 Pipecat",
+    "date": "2026-12-18",
+    "sort_date": "2026-12-18",
+    "version_or_scope": "Meta Model API / LiveKit Inference（meta/muse-realtime-voice-1.0）",
+    "summary": "Meta 通过 Meta Model API 正式向开发者开放端到端语音对话模型 Muse Realtime Voice 1.0，并同步上线 LiveKit Inference 与 Pipecat，以 $1.41/小时成本取得 AA S2S Index 87 分，主打异步任务委托与低延迟实时交互。",
+    "details": [
+      "基准与成本定位：在 Artificial Analysis Speech-to-Speech Index 上，搭配 Muse Ember 1.0 Max 后端得分 `87`（综合 Big Bench Audio、τ-Voice 2.0 等评估），输入音频综合成本 `$1.41/小时`（语音 $1.20 + Ember 1.0 tokens $0.21），位于高性价比 Pareto 前沿。",
+      "异步任务委托（Delegation）与 Fast Thinking：语音模型不直接阻塞调用工具，而是将深度推理、查库或外部工具任务异步委托给后端文本模型（`responses` 模式）或开发者自有服务（`client` 模式），委托期间仍保持自然对话，结果返回后在下一轮无缝衔接不抢话；发言前内置轻量 `Fast Thinking` 提升指令遵循与多语种推理能力。",
+      "音色、延迟与多语种定制：提供 `200+` 预设表达性音色，支持多档静音检测（`native_vad` 支持 `200 / 400 / 600 / 800 / 1000 ms` `endpointing_delay_ms`，也支持 `manual_endpointing`）；训练覆盖 70+ 语言，首批深度验证 11 种语言（含普通话、英语、日语、韩语、西班牙语、法语、德语等）。",
+      "LiveKit 集成特性与边界：已在 LiveKit Agents（Python）中通过 LiveKit Inference（`meta/muse-realtime-voice-1.0`）直接调用，无需单独申请 Meta API Key；需注意该模型为 Turn-based 架构、仅响应语音不响应文本聊天消息，且服务端强制开启打断（即使 `allow_interruptions=False` 也会在用户开口时停止播报），暂不提供 EU 端点。"
+    ],
+    "sources": [
+      {
+        "name": "Introducing Muse Realtime Voice | Meta AI Research",
+        "url": "https://research.meta.ai/blog/muse-realtime-voice"
+      },
+      {
+        "name": "Meta Muse Realtime Voice | LiveKit Documentation",
+        "url": "https://docs.livekit.io/agents/models/realtime/meta/"
+      },
+      {
+        "name": "Meta Muse Realtime Voice now available on Inference | LiveKit Community",
+        "url": "https://community.livekit.io/t/meta-muse-realtime-voice-now-available-on-inference/2791"
+      }
+    ]
+  }
+];
+
+    // State
+    const STORAGE_KEY = 'av_updates_2026_bookmarks_v1';
+    let state = {
+      activeGroup: '全部',
+      search: '',
+      sort: 'desc', // 'desc' | 'asc'
+      expandedIds: new Set(),
+      bookmarks: loadBookmarks()
+    };
+
+    function loadBookmarks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return new Set();
+        const arr = JSON.parse(raw);
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveBookmarks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.bookmarks]));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatRichText(text) {
+      const escaped = escapeHtml(text);
+      return escaped.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+    }
+
+    function getHostname(url) {
+      try {
+        return new URL(url).hostname.replace(/^www\./, '');
+      } catch (e) {
+        return 'source';
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    function getFilteredItems() {
+      const q = state.search.trim().toLowerCase();
+      return ITEMS
+        .filter(item => {
+          if (state.activeGroup === '收藏') {
+            if (!state.bookmarks.has(item.id)) return false;
+          } else if (state.activeGroup !== '全部') {
+            if (item.source_group !== state.activeGroup) return false;
+          }
+          if (!q) return true;
+          const haystack = [
+            item.title,
+            item.summary,
+            item.version_or_scope,
+            item.source_group,
+            item.category_tag,
+            item.date,
+            ...item.details,
+            ...item.sources.map(s => s.name + ' ' + s.url)
+          ].join(' ').toLowerCase();
+          return haystack.includes(q);
+        })
+        .sort((a, b) => {
+          const cmp = a.sort_date.localeCompare(b.sort_date);
+          return state.sort === 'desc' ? -cmp : cmp;
+        });
+    }
+
+    function renderDistributionBar() {
+      const bar = document.getElementById('distribution-bar');
+      const legend = document.getElementById('distribution-legend');
+      const counts = {};
+      SOURCE_ORDER.forEach(g => { counts[g] = 0; });
+      ITEMS.forEach(item => { counts[item.source_group] = (counts[item.source_group] || 0) + 1; });
+
+      bar.innerHTML = SOURCE_ORDER.map(group => {
+        const count = counts[group] || 0;
+        const pct = (count / ITEMS.length) * 100;
+        const meta = SOURCE_META[group];
+        const isDimmed = state.activeGroup !== '全部' && state.activeGroup !== '收藏' && state.activeGroup !== group;
+        return `<button
+          type="button"
+          data-dist-group="${escapeHtml(group)}"
+          title="筛选 ${escapeHtml(group)}（${count} 条）"
+          style="width: ${pct}%"
+          class="${meta.barColor} h-full transition-opacity cursor-pointer hover:opacity-90 ${isDimmed ? 'opacity-25' : 'opacity-100'}"
+        ></button>`;
+      }).join('');
+
+      legend.innerHTML = SOURCE_ORDER.map(group => {
+        const count = counts[group] || 0;
+        const meta = SOURCE_META[group];
+        const active = state.activeGroup === group;
+        return `<button
+          type="button"
+          data-dist-group="${escapeHtml(group)}"
+          class="inline-flex items-center gap-1.5 hover:text-slate-900 transition ${active ? 'font-semibold text-slate-900' : ''}"
+        >
+          <span class="w-2 h-2 rounded-full ${meta.dotColor}"></span>
+          <span>${escapeHtml(group)}</span>
+          <span class="text-slate-400">(${count})</span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById('filter-tabs');
+      const counts = { '全部': ITEMS.length, '收藏': state.bookmarks.size };
+      SOURCE_ORDER.forEach(g => { counts[g] = ITEMS.filter(i => i.source_group === g).length; });
+
+      const tabs = ['全部', ...SOURCE_ORDER, '收藏'];
+      tabsEl.innerHTML = tabs.map(tab => {
+        const isActive = state.activeGroup === tab;
+        const base = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer';
+        const style = isActive
+          ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900';
+        const icon = tab === '收藏'
+          ? `<i data-lucide="bookmark" class="w-3 h-3 ${isActive ? 'text-amber-300 fill-amber-300' : 'text-amber-500'}"></i>`
+          : '';
+        return `<button type="button" data-tab="${escapeHtml(tab)}" class="${base} ${style}">
+          ${icon}
+          <span>${escapeHtml(tab)}</span>
+          <span class="text-[11px] ${isActive ? 'text-slate-300' : 'text-slate-400'}">${counts[tab] || 0}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('feed-container');
+      const emptyState = document.getElementById('empty-state');
+      const filtered = getFilteredItems();
+
+      document.getElementById('stat-total').textContent = ITEMS.length;
+      document.getElementById('stat-bookmarks').textContent = state.bookmarks.size;
+      document.getElementById('visible-count-label').textContent = `当前显示 ${filtered.length} 条`;
+
+      const allVisibleExpanded = filtered.length > 0 && filtered.every(i => state.expandedIds.has(i.id));
+      document.getElementById('expand-all-label').textContent = allVisibleExpanded ? '折叠全部' : '展开全部';
+      document.getElementById('sort-label').textContent = state.sort === 'desc' ? '最新优先' : '最早优先';
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.innerHTML = filtered.map(item => {
+        const meta = SOURCE_META[item.source_group] || SOURCE_META['行业新闻'];
+        const isExpanded = state.expandedIds.has(item.id);
+        const isBookmarked = state.bookmarks.has(item.id);
+
+        const detailBullets = item.details.map(d =>
+          `<li class="text-sm text-slate-700 leading-relaxed pl-1">${formatRichText(d)}</li>`
+        ).join('');
+
+        const sourceLinks = item.sources.map(src =>
+          `<a
+            href="${escapeHtml(src.url)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-source-link="true"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition max-w-full"
+          >
+            <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i>
+            <span class="truncate max-w-[260px] sm:max-w-[420px] font-medium">${escapeHtml(src.name)}</span>
+            <span class="text-[11px] text-slate-400 shrink-0 hidden sm:inline">· ${escapeHtml(getHostname(src.url))}</span>
+          </a>`
+        ).join('');
+
+        return `
+          <article
+            class="card-item bg-white border ${isExpanded ? 'border-indigo-200 shadow-md ring-1 ring-indigo-500/10' : 'border-slate-200 shadow-sm hover:border-slate-300 hover:shadow'} rounded-xl transition overflow-hidden"
+            data-id="${escapeHtml(item.id)}"
+            data-expanded="${isExpanded ? 'true' : 'false'}"
+          >
+            <!-- Collapsed Summary Trigger -->
+            <div
+              role="button"
+              tabindex="0"
+              aria-expanded="${isExpanded ? 'true' : 'false'}"
+              data-toggle-card="${escapeHtml(item.id)}"
+              class="w-full text-left p-4 sm:p-5 cursor-pointer select-text focus:outline-none focus:bg-slate-50/70"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${meta.badgeClass}">
+                    ${escapeHtml(item.source_group)}
+                  </span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600">
+                    ${escapeHtml(item.category_tag)}
+                  </span>
+                  <span class="text-xs text-slate-500 tabular-nums ml-0.5">${escapeHtml(item.date)}</span>
+                </div>
+
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    data-bookmark-btn="${escapeHtml(item.id)}"
+                    aria-label="${isBookmarked ? '取消收藏' : '收藏此条目'}"
+                    title="${isBookmarked ? '取消收藏' : '收藏'}"
+                    class="p-1.5 rounded-lg hover:bg-slate-100 transition ${isBookmarked ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'}"
+                  >
+                    <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? 'fill-amber-400' : ''}"></i>
+                  </button>
+                  <span class="p-1 text-slate-400">
+                    <i data-lucide="chevron-down" class="card-chevron w-4 h-4"></i>
+                  </span>
+                </div>
+              </div>
+
+              <h2 class="mt-2 text-base sm:text-[17px] font-semibold text-slate-900 leading-snug">
+                ${escapeHtml(item.title)}
+              </h2>
+
+              <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                ${formatRichText(item.summary)}
+              </p>
+
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span class="inline-flex items-center gap-1 text-slate-500">
+                    <i data-lucide="tag" class="w-3 h-3 text-slate-400"></i>
+                    <span class="truncate max-w-[260px] sm:max-w-md">${escapeHtml(item.version_or_scope)}</span>
+                  </span>
+                </div>
+                <div class="inline-flex items-center gap-2 shrink-0">
+                  <span class="text-slate-500">${item.sources.length} 个引用来源</span>
+                  <span class="text-indigo-600 font-medium">${isExpanded ? '收起详情' : '点击展开详情'}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Expanded Detail Panel -->
+            <div class="card-expand-body">
+              <div class="card-expand-inner">
+                <div class="border-t border-slate-100 bg-slate-50/50 px-4 sm:px-5 py-4 space-y-4">
+                  <div>
+                    <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2 flex items-center gap-1.5">
+                      <i data-lucide="list-checks" class="w-3.5 h-3.5 text-indigo-500"></i>
+                      完整更新内容与技术要点
+                    </div>
+                    <ul class="list-disc pl-5 space-y-2 marker:text-indigo-400">
+                      ${detailBullets}
+                    </ul>
+                  </div>
+
+                  <div class="pt-3 border-t border-slate-200/70">
+                    <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2 flex items-center gap-1.5">
+                      <i data-lucide="link-2" class="w-3.5 h-3.5 text-slate-400"></i>
+                      引用来源
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                      ${sourceLinks}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderDistributionBar();
+      renderTabs();
+      renderFeed();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function toggleCard(id) {
+      if (state.expandedIds.has(id)) {
+        state.expandedIds.delete(id);
+      } else {
+        state.expandedIds.add(id);
+      }
+      renderFeed();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('filter-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tab]');
+      if (!btn) return;
+      state.activeGroup = btn.dataset.tab;
+      renderAll();
+    });
+
+    function handleDistClick(e) {
+      const btn = e.target.closest('[data-dist-group]');
+      if (!btn) return;
+      const g = btn.dataset.distGroup;
+      state.activeGroup = state.activeGroup === g ? '全部' : g;
+      renderAll();
+    }
+    document.getElementById('distribution-bar').addEventListener('click', handleDistClick);
+    document.getElementById('distribution-legend').addEventListener('click', handleDistClick);
+
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    searchInput.addEventListener('input', () => {
+      state.search = searchInput.value;
+      clearSearchBtn.classList.toggle('hidden', !state.search);
+      renderFeed();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    });
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      state.search = '';
+      clearSearchBtn.classList.add('hidden');
+      renderFeed();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      searchInput.focus();
+    });
+
+    document.getElementById('sort-toggle-btn').addEventListener('click', () => {
+      state.sort = state.sort === 'desc' ? 'asc' : 'desc';
+      renderFeed();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    });
+
+    document.getElementById('expand-all-btn').addEventListener('click', () => {
+      const visible = getFilteredItems();
+      const allExpanded = visible.length > 0 && visible.every(i => state.expandedIds.has(i.id));
+      if (allExpanded) {
+        visible.forEach(i => state.expandedIds.delete(i.id));
+      } else {
+        visible.forEach(i => state.expandedIds.add(i.id));
+      }
+      renderFeed();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    });
+
+    document.getElementById('reset-filters-btn').addEventListener('click', () => {
+      state.activeGroup = '全部';
+      state.search = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderAll();
+    });
+
+    document.getElementById('feed-container').addEventListener('click', (e) => {
+      if (e.target.closest('[data-source-link]')) return;
+
+      const bmBtn = e.target.closest('[data-bookmark-btn]');
+      if (bmBtn) {
+        e.stopPropagation();
+        const id = bmBtn.dataset.bookmarkBtn;
+        if (state.bookmarks.has(id)) {
+          state.bookmarks.delete(id);
+          showToast('已取消收藏');
+        } else {
+          state.bookmarks.add(id);
+          showToast('已加入收藏');
+        }
+        saveBookmarks();
+        renderAll();
+        return;
+      }
+
+      const cardHeader = e.target.closest('[data-toggle-card]');
+      if (cardHeader) {
+        toggleCard(cardHeader.dataset.toggleCard);
+      }
+    });
+
+    document.getElementById('feed-container').addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target.closest('[data-bookmark-btn]') || e.target.closest('[data-source-link]')) return;
+      const cardHeader = e.target.closest('[data-toggle-card]');
+      if (cardHeader) {
+        e.preventDefault();
+        toggleCard(cardHeader.dataset.toggleCard);
+      }
+    });
+
+    document.getElementById('methodology-toggle').addEventListener('click', () => {
+      const body = document.getElementById('methodology-body');
+      const chevron = document.getElementById('methodology-chevron');
+      const btn = document.getElementById('methodology-toggle');
+      const isHidden = body.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+      chevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+    });
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>
