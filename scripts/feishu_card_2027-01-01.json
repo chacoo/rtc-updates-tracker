@@ -1,0 +1,67 @@
+{
+  "msg_type": "interactive",
+  "card": {
+    "config": {
+      "wide_screen_mode": true
+    },
+    "header": {
+      "title": {
+        "tag": "plain_text",
+        "content": "RTC 与音视频每周技术动态 · 2027-01-01（完整摘要）"
+      },
+      "template": "indigo"
+    },
+    "elements": [
+      {
+        "tag": "div",
+        "text": {
+          "tag": "lark_md",
+          "content": "统计周期：**2026-12-25 — 2027-01-01**（欧美圣诞/新年假期封版周）\n本期共收录 **5 条** 已核验新增更新（**11 个** 一手引用来源）：\n行业新闻 (5) · WebRTC / 声网 Agora / Android / Apple (0，本周无实质新增)"
+        }
+      },
+      {
+        "tag": "hr"
+      },
+      {
+        "tag": "div",
+        "text": {
+          "tag": "lark_md",
+          "content": "**行业新闻（5 条）**\n• **阿里云千问 Qwen-Audio-4-Live 原生全双工实时语音模型发布：语义轮次判断与待机半价模式**（2026-12-30）\n  阿里云百炼正式发布原生全双工端到端语音交互模型 Qwen-Audio-4-Live，支持低延迟语义轮次判断、主动插话与双向打断，并引入前台语音+后台推理双模型协作架构及面向长连接场景的 Standby 半价待机模式。\n• **阿里云千问 Qwen-Audio-4-ASR-Streaming 与离线版发布：支持实时说话人分离与重叠语音识别**（2026-12-30）\n  阿里云百炼同步发布流式语音识别模型 Qwen-Audio-4-ASR-Streaming 与录音识别模型 Qwen-Audio-4-ASR，在流式场景引入按需开启的实时说话人分离（Diarization）与重叠语音识别，覆盖 153 种语言及中文方言。\n• **阿里云千问 Qwen-Audio-4-TTS 发布：音色与风格解耦、FineTag 细粒度控制并登顶盲测榜**（2026-12-30）\n  阿里云百炼发布新一代多语种语音合成模型 Qwen-Audio-4-TTS，覆盖 138 种语言与 24 种中文方言/口音，实现音色与说话风格独立解耦，并提供 FineTag 细粒度表现力与目标时长控制。\n• **Telegram 开源端侧语音识别库 TinyASR 切换至 Apache 2.0 协议：30–38 MiB 支持 75 语言与浏览器 WASM 离线流式识别**（2026-12-29）\n  Telegram 将端侧离线语音识别引擎 TinyASR 的代码与全部预训练模型从 GPLv3 正式重授权为 Apache 2.0，解除闭源与商业集成限制；其单语言包仅 30–38 MiB（INT4 量化），可在手机、桌面及浏览器 WASM 纯 CPU 环境完成双阶段流式转写。\n• **FFmpeg phase 滤镜堆越界读漏洞 CVE-2026-161862 披露与修复（影响 2.1 至 9.1 版本）**（2026-12-29）\n  NVD 披露 FFmpeg 场相位滤镜（phase）存在长期堆越界读漏洞 CVE-2026-161862（CWE-125，CVSS 4.0 评分 6.9），影响 FFmpeg 2.1 至 9.1 全系列，处理带负 linesize 的极矮视频帧时可触发进程崩溃（DoS）；上游已通过 PR #26720 修复。"
+        }
+      },
+      {
+        "tag": "hr"
+      },
+      {
+        "tag": "div",
+        "text": {
+          "tag": "lark_md",
+          "content": "**无新增渠道说明**：\n• **WebRTC / 浏览器**：Chrome 仅推送 ChromeOS Beta/Dev 例行构建（Chrome 160 Stable 预计 1 月 5 日发布）；W3C WebRTC 与 Safari TP（仍为 TP 259）本周无新增。\n• **声网 Agora**：RTC SDK 最新仍为 `v4.7.1`（12-01），ConvoAI Platform 最新仍为上期已收录的 `20261221` GA，本周无新版本。\n• **Android / Apple**：Media3 最新仍为 `1.12.0-rc02`；Apple AVFoundation / AVKit / AVAudioSession / VideoToolbox 本周无新增更新。"
+        }
+      },
+      {
+        "tag": "action",
+        "actions": [
+          {
+            "tag": "button",
+            "text": {
+              "tag": "plain_text",
+              "content": "查看本期完整报告（含细节与来源）"
+            },
+            "type": "primary",
+            "url": "https://rtc-updates-tracker.chacoo.workers.dev/reports/2027-01-01.html"
+          },
+          {
+            "tag": "button",
+            "text": {
+              "tag": "plain_text",
+              "content": "打开日期归档主页"
+            },
+            "type": "default",
+            "url": "https://rtc-updates-tracker.chacoo.workers.dev/"
+          }
+        ]
+      }
+    ]
+  }
+}

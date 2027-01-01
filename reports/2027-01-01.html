@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027-01-01 周报 · 音视频与 RTC 技术动态追踪</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code.inline-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+      font-size: 0.85em;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.25rem;
+      border: 1px solid #e2e8f0;
+      word-break: break-word;
+    }
+
+    .card-expand-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.24s ease-out;
+    }
+    .card-item[data-expanded="true"] .card-expand-body {
+      grid-template-rows: 1fr;
+    }
+    .card-expand-inner {
+      overflow: hidden;
+    }
+
+    .card-chevron {
+      transition: transform 0.2s ease;
+    }
+    .card-item[data-expanded="true"] .card-chevron {
+      transform: rotate(180deg);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-5">
+      <div class="mb-3 flex items-center justify-between gap-2 text-xs">
+        <a href="../index.html" class="inline-flex items-center gap-1.5 text-slate-600 hover:text-indigo-700 font-medium transition group">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5"></i>
+          <span>返回日期归档</span>
+        </a>
+        <span class="text-slate-400 tabular-nums">期号：2027-01-01（周报）</span>
+      </div>
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-full px-2.5 py-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+            核验周期：2026-12-25 — 2027-01-01
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            音视频与 RTC 每周技术动态（2027-01-01）
+          </h1>
+          <p class="text-sm text-slate-600 max-w-2xl leading-relaxed">
+            汇总本周内（2026-12-25 至 2027-01-01）经一手来源核验的新增音视频与 RTC 动态，已剔除往期归档条目。受欧美圣诞/新年假期封版影响，浏览器、声网及移动端官方渠道本周无实质新增，更新集中于实时语音大模型、端侧离线 ASR 与开源媒体栈安全修复。默认展示摘要，点击任意条目可展开完整技术细节与引用来源。
+          </p>
+        </div>
+
+        <div class="flex sm:flex-col items-center sm:items-end gap-2 shrink-0">
+          <div class="flex items-center gap-3 text-xs text-slate-500">
+            <span>共 <strong id="stat-total" class="text-slate-900 font-semibold">5</strong> 条</span>
+            <span class="text-slate-300">|</span>
+            <span>已收藏 <strong id="stat-bookmarks" class="text-amber-600 font-semibold">0</strong> 条</span>
+          </div>
+          <div class="text-xs text-slate-400" id="stat-range">覆盖周期：2026-12-25 — 2027-01-01</div>
+        </div>
+      </div>
+
+      <!-- Interactive Source Distribution Bar -->
+      <div class="mt-5">
+        <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+          <span>各来源条数分布（点击色块可快速筛选）</span>
+          <span id="visible-count-label" class="font-medium text-slate-700">当前显示 5 条</span>
+        </div>
+        <div id="distribution-bar" class="w-full h-2.5 rounded-full overflow-hidden flex bg-slate-100 border border-slate-200"></div>
+        <div id="distribution-legend" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2 text-xs text-slate-600"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Filter & Search Toolbar -->
+  <div class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 space-y-2.5">
+      <!-- Source Filter Tabs -->
+      <div id="filter-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+      <!-- Search + Actions Row -->
+      <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+        <div class="relative flex-1 min-w-[200px]">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="搜索标题、API 名称、版本号、关键词…"
+            class="w-full pl-9 pr-8 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"
+          />
+          <button
+            id="clear-search-btn"
+            type="button"
+            aria-label="清空搜索"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 rounded"
+          >
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="sort-toggle-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition"
+          >
+            <i data-lucide="arrow-down-wide-narrow" class="w-3.5 h-3.5"></i>
+            <span id="sort-label">最新优先</span>
+          </button>
+
+          <button
+            id="expand-all-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition"
+          >
+            <i data-lucide="chevrons-down" class="w-3.5 h-3.5"></i>
+            <span id="expand-all-label">展开全部</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Feed -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5">
+    <div id="feed-container" class="space-y-3"></div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden py-16 text-center bg-white border border-dashed border-slate-300 rounded-xl">
+      <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="inbox" class="w-5 h-5"></i>
+      </div>
+      <p class="text-sm font-medium text-slate-700">没有找到符合条件的更新条目</p>
+      <p class="text-xs text-slate-500 mt-1">尝试更换关键词、切换来源标签或重置筛选条件</p>
+      <button
+        id="reset-filters-btn"
+        type="button"
+        class="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition"
+      >
+        重置筛选
+      </button>
+    </div>
+
+    <!-- Collapsible Methodology & Gaps Footer Panel -->
+    <section class="mt-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <button
+        id="methodology-toggle"
+        type="button"
+        aria-expanded="false"
+        class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition"
+      >
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-slate-500"></i>
+          <span class="text-sm font-semibold text-slate-800">数据收集路径与核验说明</span>
+        </div>
+        <i id="methodology-chevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+      </button>
+      <div id="methodology-body" class="hidden border-t border-slate-100 px-4 sm:px-5 py-4 text-xs text-slate-600 space-y-3 leading-relaxed">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/70">
+            <div class="font-semibold text-slate-800 mb-1">1. WebRTC 与浏览器生态（本周无实质新增）</div>
+            <p>Chrome Releases 仅发布 ChromeOS Beta（<code class="inline-code">160.0.8195.88</code>，12-29）与 ChromeOS Dev（<code class="inline-code">161.0.8219.21</code>，12-30）常规构建，无桌面/移动端 WebRTC 或 WebCodecs 新特性（Chrome 160 Stable 预计 2027-01-05 发布）；W3C WebRTC 规范与 WebKit Safari TP（最新仍为上期已收录的 TP 259）本周无新增。</p>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/70">
+            <div class="font-semibold text-slate-800 mb-1">2. 声网（Agora）官方渠道（本周无实质新增）</div>
+            <p>RTC SDK 最新版本仍为 <code class="inline-code">v4.7.1</code>（12-01 发布，文档页 12-29 例行维护）；Conversational AI Platform 最新版本仍为上期已收录的 <code class="inline-code">20261221</code> GA；声网 CallKit v4 索引页 12-31 编辑但 Web/Android 变更日志停留在 12-23，均未计入本期新增。</p>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/70">
+            <div class="font-semibold text-slate-800 mb-1">3. Android 与 Apple 开发者文档（本周无实质新增）</div>
+            <p>Android Jetpack Media3 最新版本仍为 <code class="inline-code">1.12.0-rc02</code>（已收录于 2026-12-22 首期）；Apple 音视频框架（<code class="inline-code">AVFoundation</code> / <code class="inline-code">AVKit</code> / <code class="inline-code">AVAudioSession</code> / <code class="inline-code">VideoToolbox</code>）处于新年假期封版期，本周无新增发版或 Beta 变更。</p>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/70">
+            <div class="font-semibold text-slate-800 mb-1">4. 行业新闻与实时多模态 AI（本周新增 5 条）</div>
+            <p>收录阿里云百炼 12-30 发布的 Qwen-Audio-4 全系列三款模型（<code class="inline-code">qwen-audio-4-live</code>、<code class="inline-code">qwen-audio-4-asr-streaming</code> / <code class="inline-code">qwen-audio-4-asr</code>、<code class="inline-code">qwen-audio-4-tts</code>）、Telegram 端侧语音识别库 <code class="inline-code">TinyASR</code> 12-29 切换至 Apache 2.0 协议，以及 FFmpeg <code class="inline-code">CVE-2026-161862</code> 漏洞披露与修复。</p>
+          </div>
+        </div>
+        <div class="border-t border-slate-100 pt-3 space-y-1">
+          <div class="font-semibold text-slate-800">去重与核验口径</div>
+          <ul class="list-disc pl-4 space-y-1 text-slate-500">
+            <li>严格按实际发布/生效日期筛选 2026-12-25 至 2027-01-01 的新增动态：剔除仅做文档维护的早期模型（如 2026 年 9–10 月上线的 <code class="inline-code">qwen3.8-omni-flash-realtime</code> 与 <code class="inline-code">qwen-audio-3.1-realtime</code>）及往期归档条目。</li>
+            <li>所有条目均经官方发布日志、NVD 漏洞库或代码仓库核验链接、版本号、API 参数与定价指标。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-6 text-center text-xs text-slate-400">
+    仅包含已核验的公开来源与官方发布说明 · 点击卡片展开详情 · 收藏状态保存在当前浏览器本地
+  </footer>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-5 right-5 z-50 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"
+  ></div>
+
+  <script>
+    const SOURCE_META = {
+      'WebRTC': {
+        barColor: 'bg-indigo-500',
+        dotColor: 'bg-indigo-500',
+        badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        label: 'WebRTC'
+      },
+      '声网 Agora': {
+        barColor: 'bg-sky-500',
+        dotColor: 'bg-sky-500',
+        badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
+        label: '声网 Agora'
+      },
+      'Android': {
+        barColor: 'bg-emerald-500',
+        dotColor: 'bg-emerald-500',
+        badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        label: 'Android'
+      },
+      'Apple': {
+        barColor: 'bg-slate-700',
+        dotColor: 'bg-slate-700',
+        badgeClass: 'bg-slate-100 text-slate-800 border-slate-300',
+        label: 'Apple'
+      },
+      '行业新闻': {
+        barColor: 'bg-amber-500',
+        dotColor: 'bg-amber-500',
+        badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+        label: '行业新闻'
+      }
+    };
+
+    const SOURCE_ORDER = ['WebRTC', '声网 Agora', 'Android', 'Apple', '行业新闻'];
+
+    const ITEMS = [
+  {
+    "id": "news-20261230-qwen-audio-4-live",
+    "source_group": "行业新闻",
+    "category_tag": "实时语音模型",
+    "title": "阿里云千问 Qwen-Audio-4-Live 原生全双工实时语音模型发布：语义轮次判断与待机半价模式",
+    "date": "2026-12-30",
+    "sort_date": "2026-12-30",
+    "version_or_scope": "Alibaba Cloud Model Studio（qwen-audio-4-live，北京 / 新加坡国际站）",
+    "summary": "阿里云百炼正式发布原生全双工端到端语音交互模型 Qwen-Audio-4-Live，支持低延迟语义轮次判断、主动插话与双向打断，并引入前台语音+后台推理双模型协作架构及面向长连接场景的 Standby 半价待机模式。",
+    "details": [
+      "原生全双工与语义轮次控制：摆脱固定静音阈值，能实时区分用户犹豫停顿、附和确认、补充输入与有意打断，支持模型主动插话与任意时刻双向打断；官方披露在 Full-Duplex Benchmark（FDB）6 项核心指标中 5 项排名第一。",
+      "前后台协作与 3 种委托模式：采用前台语音模型与后台推理模型协同架构，双方可独立注册工具，提供 `none`、`responses`（如接入 `qwen4-max` 执行深度推理/查库）与 `client` 三种任务委托模式，任务执行期间用户仍可继续对话、修改条件或中途取消。",
+      "多方交互与 Standby 待机模式：支持多人同场语音交互；面向长连接会话推出 `Standby` 待机模式（需在首次 `session.update` 中固定开启），空闲期间音频流持续保持、由人声唤醒且会话单价直接减半。",
+      "接入协议与计费规格：支持 WebSocket、WebRTC 与 AOQ 接入，单账号 60 RPM、64K 最大输入；国际站（新加坡）活跃会话 `$0.00065/秒`（`$0.039/分钟`、`$2.34/小时`），待机模式 `$0.000325/秒`（新开通 90 天内赠 36,000 秒 / 10 小时免费额度，后台推理模型单独计费）。"
+    ],
+    "sources": [
+      {
+        "name": "Newly Released Models | Alibaba Cloud Model Studio (Updated 2026-12-31)",
+        "url": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models"
+      },
+      {
+        "name": "最新模型发布记录 | 阿里云百炼官方文档",
+        "url": "https://help.aliyun.com/zh/model-studio/newly-released-models"
+      },
+      {
+        "name": "Qwen-Audio-4-Live 产品文档 | 阿里云百炼",
+        "url": "https://help.aliyun.com/zh/model-studio/qwen-audio-4-live"
+      },
+      {
+        "name": "Qwen-Audio-4-Live, ASR & TTS Technical Coverage | MarkTechPost",
+        "url": "https://www.marktechpost.com/2026/12/31/qwen-audio-4-live-asr-tts/"
+      }
+    ]
+  },
+  {
+    "id": "news-20261230-qwen-audio-4-asr",
+    "source_group": "行业新闻",
+    "category_tag": "实时语音识别",
+    "title": "阿里云千问 Qwen-Audio-4-ASR-Streaming 与离线版发布：支持实时说话人分离与重叠语音识别",
+    "date": "2026-12-30",
+    "sort_date": "2026-12-30",
+    "version_or_scope": "Alibaba Cloud Model Studio（qwen-audio-4-asr-streaming / qwen-audio-4-asr）",
+    "summary": "阿里云百炼同步发布流式语音识别模型 Qwen-Audio-4-ASR-Streaming 与录音识别模型 Qwen-Audio-4-ASR，在流式场景引入按需开启的实时说话人分离（Diarization）与重叠语音识别，覆盖 153 种语言及中文方言。",
+    "details": [
+      "流式实时说话人分离与重叠语音：面向多人会议、客服通话与抢话打断场景，`qwen-audio-4-asr-streaming` 支持按需启用实时说话人分离并输出带说话人归属的流式转写，同时增强重叠语音（Overlapping Speech）的识别完整度。",
+      "153 语种与方言/热词增强：覆盖 153 种语言及多种中文方言，支持方言原样转写或转写为标准普通话，支持语码转换（Code-Switching）、自定义热词与上下文感知纠偏；官方数据显示 16 种主流语言平均字错率下降 `42.2%`。",
+      "离线录音识别与远场抗噪：`qwen-audio-4-asr` 支持最长 5 分钟音频文件，在强噪与远场环境下稳定输出说话人标签与精确时间戳（SDR），单账号限流 600 RPM。",
+      "定价与免费额度（新加坡国际站）：流式模型 `$0.00005/秒`（`$0.18/小时`），离线模型 `$0.00003/秒`（`$0.108/小时`），两款模型均提供 36,000 秒（10 小时）免费试用额度。"
+    ],
+    "sources": [
+      {
+        "name": "Newly Released Models | Alibaba Cloud Model Studio (Updated 2026-12-31)",
+        "url": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models"
+      },
+      {
+        "name": "最新模型发布记录 | 阿里云百炼官方文档",
+        "url": "https://help.aliyun.com/zh/model-studio/newly-released-models"
+      },
+      {
+        "name": "Qwen-Audio-4-ASR 产品文档 | 阿里云百炼",
+        "url": "https://help.aliyun.com/zh/model-studio/qwen-audio-4-asr"
+      }
+    ]
+  },
+  {
+    "id": "news-20261230-qwen-audio-4-tts",
+    "source_group": "行业新闻",
+    "category_tag": "语音合成",
+    "title": "阿里云千问 Qwen-Audio-4-TTS 发布：音色与风格解耦、FineTag 细粒度控制并登顶盲测榜",
+    "date": "2026-12-30",
+    "sort_date": "2026-12-30",
+    "version_or_scope": "Alibaba Cloud Model Studio（qwen-audio-4-tts，北京 / 新加坡国际站）",
+    "summary": "阿里云百炼发布新一代多语种语音合成模型 Qwen-Audio-4-TTS，覆盖 138 种语言与 24 种中文方言/口音，实现音色与说话风格独立解耦，并提供 FineTag 细粒度表现力与目标时长控制。",
+    "details": [
+      "多语种覆盖与音色/风格解耦：支持 138 种语言及 24 种中文方言/口音，将说话人音色（Timbre）与演绎风格（Speaking Style）解耦，允许在跨语言与跨角色场景下自由组合。",
+      "细粒度韵律与克隆控制：提供多种声音克隆模式，支持目标时长控制（Target Duration，便于音视频配音对口型）、词语重音（Word Emphasis）以及 `FineTag` 细粒度语气与停顿控制，并列出 1M 上下文规格。",
+      "人工盲测基准表现：在 Artificial Analysis 盲听投票榜中，`qwen-audio-4-tts` 在 Provider Voice 维度以 `1,370 Elo (±18)` 排名第一，在 Controlled Voice Cloning 维度以 `1,274 Elo` 居首（领先 MOSS-TTS-2.0-Pro-Preview 的 `1,245` 与 Eleven v4 的 `1,159`）。",
+      "定价与限流：国际站定价 `$0.20 / 万字符`，限流 180 RPM，提供首 10,000 字符免费额度。"
+    ],
+    "sources": [
+      {
+        "name": "Newly Released Models | Alibaba Cloud Model Studio (Updated 2026-12-31)",
+        "url": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models"
+      },
+      {
+        "name": "最新模型发布记录 | 阿里云百炼官方文档",
+        "url": "https://help.aliyun.com/zh/model-studio/newly-released-models"
+      },
+      {
+        "name": "Qwen-Audio-4-Live, ASR & TTS Technical Coverage | MarkTechPost",
+        "url": "https://www.marktechpost.com/2026/12/31/qwen-audio-4-live-asr-tts/"
+      }
+    ]
+  },
+  {
+    "id": "news-20261229-telegram-tinyasr-apache2",
+    "source_group": "行业新闻",
+    "category_tag": "端侧语音识别",
+    "title": "Telegram 开源端侧语音识别库 TinyASR 切换至 Apache 2.0 协议：30–38 MiB 支持 75 语言与浏览器 WASM 离线流式识别",
+    "date": "2026-12-29",
+    "sort_date": "2026-12-29",
+    "version_or_scope": "TelegramMessenger/TinyASR（Rust / C API / WebAssembly，Apache 2.0）",
+    "summary": "Telegram 将端侧离线语音识别引擎 TinyASR 的代码与全部预训练模型从 GPLv3 正式重授权为 Apache 2.0，解除闭源与商业集成限制；其单语言包仅 30–38 MiB（INT4 量化），可在手机、桌面及浏览器 WASM 纯 CPU 环境完成双阶段流式转写。",
+    "details": [
+      "许可证变更解锁商业与闭源集成：TinyASR 最初于 2026-12-17 以 GPL-3.0 登陆 Hugging Face，12 月 29 日 Telegram 正式将 GitHub 代码库及全部预训练权重切换至 `Apache 2.0`（同期登顶 Hugging Face 趋势榜），允许移动端、桌面端与 Web 商用产品直接嵌入。",
+      "轻量模型架构与语言检测：基于 Zipformer / Zapformer v10 专用声学架构（约 60M 参数、INT4 量化），覆盖 75 种语言（按语言拆分为 38 个模型包，单包约 `30–38 MiB`，如日语包 37.0 MiB），另提供约 `4 MiB` 的 `TinyLID` 模型配合 Silero VAD 识别 78 种口语语种（单会话限定单语言）。",
+      "纯 CPU 双阶段流式解码与跨端运行：推理引擎采用 Rust 编写，提供 C API（移动端/桌面端）与 WebAssembly（浏览器全本地离线运行，音频不出端）；采用两阶段解码——首阶段贪心解码实时输出流式字幕，语音结束后由束搜索（Beam Search）全上下文二次精修，输出含标点、大小写与词级时间戳。",
+      "基准表现与工程边界：Telegram 公布的 FLEURS 词错率（WER）中，在 197 项共享测试中 193 项优于 Whisper Small、80 项中 74 项优于 Google ML Kit（印地语 `10.4%` vs Apple Speech `26.1%` / Whisper Small `67.6%`；阿拉伯语 `5.0%`；英语 `7.8%` vs Apple Speech `7.4%`）；社区实测提醒在非英语数字/金额与强噪专有名词场景仍需二次校验。"
+    ],
+    "sources": [
+      {
+        "name": "TelegramMessenger/TinyASR | GitHub Repository",
+        "url": "https://github.com/TelegramMessenger/TinyASR"
+      },
+      {
+        "name": "Telegram's TinyASR Speech Recognition Moves to Apache 2.0 | XenoSpectrum",
+        "url": "https://xenospectrum.com/en/telegram-tinyasr-apache-japanese-transcription/"
+      },
+      {
+        "name": "TinyASR: Telegram's 34MB Speech-to-Text Model Explained | MindStudio",
+        "url": "https://www.mindstudio.ai/blog/tiny-asr-telegram-speech-to-text"
+      }
+    ]
+  },
+  {
+    "id": "news-20261229-ffmpeg-cve-2026-161862",
+    "source_group": "行业新闻",
+    "category_tag": "开源媒体栈安全",
+    "title": "FFmpeg phase 滤镜堆越界读漏洞 CVE-2026-161862 披露与修复（影响 2.1 至 9.1 版本）",
+    "date": "2026-12-29",
+    "sort_date": "2026-12-29",
+    "version_or_scope": "FFmpeg 2.1 — 9.1（libavfilter/phase_template.c，CVSS 4.0: 6.9）",
+    "summary": "NVD 披露 FFmpeg 场相位滤镜（phase）存在长期堆越界读漏洞 CVE-2026-161862（CWE-125，CVSS 4.0 评分 6.9），影响 FFmpeg 2.1 至 9.1 全系列，处理带负 linesize 的极矮视频帧时可触发进程崩溃（DoS）；上游已通过 PR #26720 修复。",
+    "details": [
+      "漏洞成因与触发条件：位于 `libavfilter/phase_template.c` 第 79 行，行循环使用基于有符号 `linesize` 推导的指针进行比较；当输入为垂直翻转（负 `linesize`）且高度仅 1 或 2 行的特殊视频帧时，循环终止判断失效并向帧缓冲区起始地址之前持续反向越界读取堆内存。",
+      "影响范围与风险评级：覆盖 FFmpeg `2.1` 至 `9.1` 全部历史版本；NVD 评级为 `CVSS 4.0: 6.9 MEDIUM`（向量 `AV:L/AC:L/AT:N/PR:N/UI:P/VC:L/VI:N/VA:H/SC:N/SI:N/SA:N`），主要威胁为服务端转码或媒体处理管线遇到恶意构造帧时的进程崩溃（可用性高风险）及潜在少量内存信息泄漏。",
+      "上游修复与排查建议：FFmpeg 上游已在 PR `#26720`（提交 `e0dcf2dc9e838783de8083ea3428b2006f92e530`）中修复指针比较逻辑；自建 RTC 录制合流、云端转码或离线媒体处理服务若启用 `phase` 滤镜链，建议尽快合入该补丁或限制最小输入帧高度。"
+    ],
+    "sources": [
+      {
+        "name": "CVE-2026-161862 Detail | National Vulnerability Database (NVD)",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161862"
+      },
+      {
+        "name": "FFmpeg Fix Commit e0dcf2dc | GitHub",
+        "url": "https://github.com/FFmpeg/FFmpeg/commit/e0dcf2dc9e838783de8083ea3428b2006f92e530"
+      },
+      {
+        "name": "FFmpeg Pull Request #26720 | code.ffmpeg.org",
+        "url": "https://code.ffmpeg.org/FFmpeg/FFmpeg/pulls/26720"
+      }
+    ]
+  }
+];
+
+    // State
+    const STORAGE_KEY = 'rtc_tracker_bookmarks_2027_01_01';
+    let state = {
+      activeGroup: '全部',
+      search: '',
+      sort: 'desc', // 'desc' | 'asc'
+      expandedIds: new Set(),
+      bookmarks: loadBookmarks()
+    };
+
+    function loadBookmarks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return new Set();
+        const arr = JSON.parse(raw);
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveBookmarks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.bookmarks]));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatRichText(text) {
+      const escaped = escapeHtml(text);
+      return escaped.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+    }
+
+    function getHostname(url) {
+      try {
+        return new URL(url).hostname.replace(/^www\./, '');
+      } catch (e) {
+        return 'source';
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    function getFilteredItems() {
+      const q = state.search.trim().toLowerCase();
+      return ITEMS
+        .filter(item => {
+          if (state.activeGroup === '收藏') {
+            if (!state.bookmarks.has(item.id)) return false;
+          } else if (state.activeGroup !== '全部') {
+            if (item.source_group !== state.activeGroup) return false;
+          }
+          if (!q) return true;
+          const haystack = [
+            item.title,
+            item.summary,
+            item.version_or_scope,
+            item.source_group,
+            item.category_tag,
+            item.date,
+            ...item.details,
+            ...item.sources.map(s => s.name + ' ' + s.url)
+          ].join(' ').toLowerCase();
+          return haystack.includes(q);
+        })
+        .sort((a, b) => {
+          const cmp = a.sort_date.localeCompare(b.sort_date);
+          return state.sort === 'desc' ? -cmp : cmp;
+        });
+    }
+
+    function renderDistributionBar() {
+      const bar = document.getElementById('distribution-bar');
+      const legend = document.getElementById('distribution-legend');
+      const counts = {};
+      SOURCE_ORDER.forEach(g => { counts[g] = 0; });
+      ITEMS.forEach(item => { counts[item.source_group] = (counts[item.source_group] || 0) + 1; });
+
+      bar.innerHTML = SOURCE_ORDER.map(group => {
+        const count = counts[group] || 0;
+        const pct = (count / ITEMS.length) * 100;
+        const meta = SOURCE_META[group];
+        const isDimmed = state.activeGroup !== '全部' && state.activeGroup !== '收藏' && state.activeGroup !== group;
+        return `<button
+          type="button"
+          data-dist-group="${escapeHtml(group)}"
+          title="筛选 ${escapeHtml(group)}（${count} 条）"
+          style="width: ${pct}%"
+          class="${meta.barColor} h-full transition-opacity cursor-pointer hover:opacity-90 ${isDimmed ? 'opacity-25' : 'opacity-100'}"
+        ></button>`;
+      }).join('');
+
+      legend.innerHTML = SOURCE_ORDER.map(group => {
+        const count = counts[group] || 0;
+        const meta = SOURCE_META[group];
+        const active = state.activeGroup === group;
+        return `<button
+          type="button"
+          data-dist-group="${escapeHtml(group)}"
+          class="inline-flex items-center gap-1.5 hover:text-slate-900 transition ${active ? 'font-semibold text-slate-900' : ''}"
+        >
+          <span class="w-2 h-2 rounded-full ${meta.dotColor}"></span>
+          <span>${escapeHtml(group)}</span>
+          <span class="text-slate-400">(${count})</span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById('filter-tabs');
+      const counts = { '全部': ITEMS.length, '收藏': state.bookmarks.size };
+      SOURCE_ORDER.forEach(g => { counts[g] = ITEMS.filter(i => i.source_group === g).length; });
+
+      const tabs = ['全部', ...SOURCE_ORDER, '收藏'];
+      tabsEl.innerHTML = tabs.map(tab => {
+        const isActive = state.activeGroup === tab;
+        const base = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer';
+        const style = isActive
+          ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900';
+        const icon = tab === '收藏'
+          ? `<i data-lucide="bookmark" class="w-3 h-3 ${isActive ? 'text-amber-300 fill-amber-300' : 'text-amber-500'}"></i>`
+          : '';
+        return `<button type="button" data-tab="${escapeHtml(tab)}" class="${base} ${style}">
+          ${icon}
+          <span>${escapeHtml(tab)}</span>
+          <span class="text-[11px] ${isActive ? 'text-slate-300' : 'text-slate-400'}">${counts[tab] || 0}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('feed-container');
+      const emptyState = document.getElementById('empty-state');
+      const filtered = getFilteredItems();
+
+      document.getElementById('stat-total').textContent = ITEMS.length;
+      document.getElementById('stat-bookmarks').textContent = state.bookmarks.size;
+      document.getElementById('visible-count-label').textContent = `当前显示 ${filtered.length} 条`;
+
+      const allVisibleExpanded = filtered.length > 0 && filtered.every(i => state.expandedIds.has(i.id));
+      document.getElementById('expand-all-label').textContent = allVisibleExpanded ? '折叠全部' : '展开全部';
+      document.getElementById('sort-label').textContent = state.sort === 'desc' ? '最新优先' : '最早优先';
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.innerHTML = filtered.map(item => {
+        const meta = SOURCE_META[item.source_group] || SOURCE_META['行业新闻'];
+        const isExpanded = state.expandedIds.has(item.id);
+        const isBookmarked = state.bookmarks.has(item.id);
+
+        const detailBullets = item.details.map(d =>
+          `<li class="text-sm text-slate-700 leading-relaxed pl-1">${formatRichText(d)}</li>`
+        ).join('');
+
+        const sourceLinks = item.sources.map(src =>
+          `<a
+            href="${escapeHtml(src.url)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-source-link="true"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition max-w-full"
+          >
+            <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i>
+            <span class="truncate max-w-[260px] sm:max-w-[420px] font-medium">${escapeHtml(src.name)}</span>
+            <span class="text-[11px] text-slate-400 shrink-0 hidden sm:inline">· ${escapeHtml(getHostname(src.url))}</span>
+          </a>`
+        ).join('');
+
+        return `
+          <article
+            class="card-item bg-white border ${isExpanded ? 'border-indigo-200 shadow-md ring-1 ring-indigo-500/10' : 'border-slate-200 shadow-sm hover:border-slate-300 hover:shadow'} rounded-xl transition overflow-hidden"
+            data-id="${escapeHtml(item.id)}"
+            data-expanded="${isExpanded ? 'true' : 'false'}"
+          >
+            <!-- Collapsed Summary Trigger -->
+            <div
+              role="button"
+              tabindex="0"
+              aria-expanded="${isExpanded ? 'true' : 'false'}"
+              data-toggle-card="${escapeHtml(item.id)}"
+              class="w-full text-left p-4 sm:p-5 cursor-pointer select-text focus:outline-none focus:bg-slate-50/70"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${meta.badgeClass}">
+                    ${escapeHtml(item.source_group)}
+                  </span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600">
+                    ${escapeHtml(item.category_tag)}
+                  </span>
+                  <span class="text-xs text-slate-500 tabular-nums ml-0.5">${escapeHtml(item.date)}</span>
+                </div>
+
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    data-bookmark-btn="${escapeHtml(item.id)}"
+                    aria-label="${isBookmarked ? '取消收藏' : '收藏此条目'}"
+                    title="${isBookmarked ? '取消收藏' : '收藏'}"
+                    class="p-1.5 rounded-lg hover:bg-slate-100 transition ${isBookmarked ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'}"
+                  >
+                    <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? 'fill-amber-400' : ''}"></i>
+                  </button>
+                  <span class="p-1 text-slate-400">
+                    <i data-lucide="chevron-down" class="card-chevron w-4 h-4"></i>
+                  </span>
+                </div>
+              </div>
+
+              <h2 class="mt-2 text-base sm:text-[17px] font-semibold text-slate-900 leading-snug">
+                ${escapeHtml(item.title)}
+              </h2>
+
+              <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                ${formatRichText(item.summary)}
+              </p>
+
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span class="inline-flex items-center gap-1 text-slate-500">
+                    <i data-lucide="tag" class="w-3 h-3 text-slate-400"></i>
+                    <span class="truncate max-w-[260px] sm:max-w-md">${escapeHtml(item.version_or_scope)}</span>
+                  </span>
+                </div>
+                <div class="inline-flex items-center gap-2 shrink-0">
+                  <span class="text-slate-500">${item.sources.length} 个引用来源</span>
+                  <span class="text-indigo-600 font-medium">${isExpanded ? '收起详情' : '点击展开详情'}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Expanded Detail Panel -->
+            <div class="card-expand-body">
+              <div class="card-expand-inner">
+                <div class="border-t border-slate-100 bg-slate-50/50 px-4 sm:px-5 py-4 space-y-4">
+                  <div>
+                    <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2 flex items-center gap-1.5">
+                      <i data-lucide="list-checks" class="w-3.5 h-3.5 text-indigo-500"></i>
+                      完整更新内容与技术要点
+                    </div>
+                    <ul class="list-disc pl-5 space-y-2 marker:text-indigo-400">
+                      ${detailBullets}
+                    </ul>
+                  </div>
+
+                  <div class="pt-3 border-t border-slate-200/70">
+                    <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2 flex items-center gap-1.5">
+                      <i data-lucide="link-2" class="w-3.5 h-3.5 text-slate-400"></i>
+                      引用来源
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                      ${sourceLinks}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderDistributionBar();
+      renderTabs();
+      renderFeed();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function toggleCard(id) {
+      if (state.expandedIds.has(id)) {
+        state.expandedIds.delete(id);
+      } else {
+        state.expandedIds.add(id);
+      }
+      renderFeed();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('filter-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tab]');
+      if (!btn) return;
+      state.activeGroup = btn.dataset.tab;
+      renderAll();
+    });
+
+    function handleDistClick(e) {
+      const btn = e.target.closest('[data-dist-group]');
+      if (!btn) return;
+      const g = btn.dataset.distGroup;
+      state.activeGroup = state.activeGroup === g ? '全部' : g;
+      renderAll();
+    }
+    document.getElementById('distribution-bar').addEventListener('click', handleDistClick);
+    document.getElementById('distribution-legend').addEventListener('click', handleDistClick);
+
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    searchInput.addEventListener('input', () => {
+      state.search = searchInput.value;
+      clearSearchBtn.classList.toggle('hidden', !state.search);
+      renderFeed();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    });
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      state.search = '';
+      clearSearchBtn.classList.add('hidden');
+      renderFeed();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      searchInput.focus();
+    });
+
+    document.getElementById('sort-toggle-btn').addEventListener('click', () => {
+      state.sort = state.sort === 'desc' ? 'asc' : 'desc';
+      renderFeed();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    });
+
+    document.getElementById('expand-all-btn').addEventListener('click', () => {
+      const visible = getFilteredItems();
+      const allExpanded = visible.length > 0 && visible.every(i => state.expandedIds.has(i.id));
+      if (allExpanded) {
+        visible.forEach(i => state.expandedIds.delete(i.id));
+      } else {
+        visible.forEach(i => state.expandedIds.add(i.id));
+      }
+      renderFeed();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    });
+
+    document.getElementById('reset-filters-btn').addEventListener('click', () => {
+      state.activeGroup = '全部';
+      state.search = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderAll();
+    });
+
+    document.getElementById('feed-container').addEventListener('click', (e) => {
+      if (e.target.closest('[data-source-link]')) return;
+
+      const bmBtn = e.target.closest('[data-bookmark-btn]');
+      if (bmBtn) {
+        e.stopPropagation();
+        const id = bmBtn.dataset.bookmarkBtn;
+        if (state.bookmarks.has(id)) {
+          state.bookmarks.delete(id);
+          showToast('已取消收藏');
+        } else {
+          state.bookmarks.add(id);
+          showToast('已加入收藏');
+        }
+        saveBookmarks();
+        renderAll();
+        return;
+      }
+
+      const cardHeader = e.target.closest('[data-toggle-card]');
+      if (cardHeader) {
+        toggleCard(cardHeader.dataset.toggleCard);
+      }
+    });
+
+    document.getElementById('feed-container').addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target.closest('[data-bookmark-btn]') || e.target.closest('[data-source-link]')) return;
+      const cardHeader = e.target.closest('[data-toggle-card]');
+      if (cardHeader) {
+        e.preventDefault();
+        toggleCard(cardHeader.dataset.toggleCard);
+      }
+    });
+
+    document.getElementById('methodology-toggle').addEventListener('click', () => {
+      const body = document.getElementById('methodology-body');
+      const chevron = document.getElementById('methodology-chevron');
+      const btn = document.getElementById('methodology-toggle');
+      const isHidden = body.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+      chevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+    });
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>
